@@ -1,0 +1,417 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Trans Jatim | Facility Monitoring System</title>
+    
+    <!-- Fonts & Icons -->
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <script src="https://cdn.jsdelivr.net/npm/lucide@0.263.0/dist/umd/lucide.min.js"></script>
+    
+    <style>
+        :root {
+            --brand: #0d9488;
+            --brand-dark: #0f766e;
+            --brand-light: #f0fdfa;
+            --bg: #f8fafc;
+            --sidebar: #0f172a;
+            --text-dark: #1e293b;
+            --text-muted: #64748b;
+            --white: #ffffff;
+            --border: #e2e8f0;
+            --danger: #ef4444;
+            --warning: #f59e0b;
+            --success: #10b981;
+            --radius: 16px;
+            --shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.05), 0 2px 4px -2px rgba(0, 0, 0, 0.05);
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Plus Jakarta Sans', sans-serif; }
+        
+        body { background: var(--bg); color: var(--text-dark); display: flex; height: 100vh; overflow: hidden; }
+
+        /* Sidebar Navigation */
+        aside { width: 280px; background: var(--sidebar); color: white; display: flex; flex-direction: column; padding: 32px 24px; transition: all 0.3s; }
+        .logo { display: flex; align-items: center; gap: 12px; margin-bottom: 48px; }
+        .logo-box { background: var(--brand); padding: 8px; border-radius: 10px; display: flex; }
+        .logo h2 { font-size: 1.25rem; font-weight: 800; letter-spacing: -0.5px; }
+        
+        nav { flex: 1; }
+        .nav-item { display: flex; align-items: center; gap: 12px; padding: 14px 16px; color: #94a3b8; text-decoration: none; border-radius: 12px; transition: 0.2s; margin-bottom: 4px; font-weight: 500; font-size: 0.95rem; }
+        .nav-item:hover, .nav-item.active { background: rgba(255,255,255,0.1); color: white; }
+        .nav-item i { width: 20px; }
+
+        /* Main Area */
+        main { flex: 1; overflow-y: auto; padding: 40px; }
+        .header { display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 40px; }
+        .header h1 { font-size: 1.85rem; font-weight: 800; letter-spacing: -1px; margin-bottom: 6px; }
+        .header p { color: var(--text-muted); font-size: 1rem; }
+
+        /* Stats Card */
+        .stats-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 24px; margin-bottom: 40px; }
+        .stat-card { background: var(--white); padding: 24px; border-radius: var(--radius); border: 1px solid var(--border); box-shadow: var(--shadow); position: relative; overflow: hidden; }
+        .stat-card::after { content: ""; position: absolute; bottom: 0; left: 0; width: 100%; height: 4px; opacity: 0.2; }
+        .stat-card.danger::after { background: var(--danger); }
+        .stat-card.warning::after { background: var(--warning); }
+        .stat-card.success::after { background: var(--success); }
+        
+        .stat-card .icon-box { width: 48px; height: 48px; border-radius: 12px; display: flex; align-items: center; justify-content: center; margin-bottom: 16px; }
+        .stat-card.danger .icon-box { background: #fef2f2; color: var(--danger); }
+        .stat-card.warning .icon-box { background: #fffbeb; color: var(--warning); }
+        .stat-card.success .icon-box { background: #f0fdf4; color: var(--success); }
+        .stat-card.info .icon-box { background: #f0f9ff; color: #0ea5e9; }
+        
+        .stat-card .val { font-size: 2rem; font-weight: 800; display: block; margin-bottom: 4px; }
+        .stat-card .lab { font-size: 0.875rem; color: var(--text-muted); font-weight: 600; }
+
+        /* Table Design */
+        .card-table { background: var(--white); border-radius: var(--radius); border: 1px solid var(--border); box-shadow: var(--shadow); overflow: hidden; }
+        .table-header { padding: 24px; border-bottom: 1px solid var(--border); display: flex; justify-content: space-between; align-items: center; }
+        .search-box { position: relative; width: 320px; }
+        .search-box i { position: absolute; left: 12px; top: 50%; transform: translateY(-50%); color: var(--text-muted); width: 18px; }
+        .search-box input { width: 100%; padding: 10px 10px 10px 40px; border-radius: 10px; border: 1px solid var(--border); outline: none; transition: 0.2s; }
+        .search-box input:focus { border-color: var(--brand); ring: 3px solid var(--brand-light); }
+
+        table { width: 100%; border-collapse: collapse; }
+        th { background: #f8fafc; padding: 16px 24px; text-align: left; font-size: 0.75rem; font-weight: 700; color: var(--text-muted); text-transform: uppercase; letter-spacing: 0.05em; }
+        td { padding: 18px 24px; border-top: 1px solid var(--border); font-size: 0.925rem; }
+        tr:hover { background: #fdfdfd; }
+
+        .badge { padding: 6px 12px; border-radius: 8px; font-size: 0.75rem; font-weight: 700; display: inline-flex; align-items: center; gap: 6px; }
+        .b-danger { background: #fef2f2; color: var(--danger); }
+        .b-warning { background: #fffbeb; color: var(--warning); }
+        .b-success { background: #f0fdf4; color: var(--success); }
+
+        /* Action Buttons */
+        .btn { padding: 12px 20px; border-radius: 12px; border: none; font-weight: 600; cursor: pointer; display: inline-flex; align-items: center; gap: 8px; transition: 0.2s; font-size: 0.9rem; }
+        .btn-brand { background: var(--brand); color: white; }
+        .btn-brand:hover { background: var(--brand-dark); transform: translateY(-1px); box-shadow: 0 10px 15px -3px rgba(13, 148, 136, 0.3); }
+        .btn-ghost { background: transparent; color: var(--text-muted); }
+        .btn-ghost:hover { background: #f1f5f9; color: var(--text-dark); }
+        .btn-edit { background: var(--brand-light); color: var(--brand-dark); padding: 8px 12px; font-size: 0.8rem; }
+
+        /* Side Drawer Form */
+        .drawer { position: fixed; right: -500px; top: 0; width: 500px; height: 100%; background: white; z-index: 1000; box-shadow: -20px 0 50px rgba(0,0,0,0.1); transition: 0.4s cubic-bezier(0.4, 0, 0.2, 1); padding: 40px; overflow-y: auto; }
+        .drawer.active { right: 0; }
+        .drawer-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 32px; }
+        .overlay { position: fixed; inset: 0; background: rgba(15, 23, 42, 0.5); backdrop-filter: blur(4px); display: none; z-index: 999; }
+        .overlay.active { display: block; }
+
+        .form-label { display: block; font-size: 0.8rem; font-weight: 700; color: var(--text-muted); margin-bottom: 8px; text-transform: uppercase; }
+        .form-control { width: 100%; padding: 12px 16px; border-radius: 10px; border: 1px solid var(--border); outline: none; margin-bottom: 24px; font-size: 1rem; }
+        .form-control:focus { border-color: var(--brand); box-shadow: 0 0 0 4px var(--brand-light); }
+        .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
+
+        /* Custom Scrollbar */
+        ::-webkit-scrollbar { width: 8px; }
+        ::-webkit-scrollbar-track { background: #f1f5f9; }
+        ::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 4px; }
+    </style>
+</head>
+<body>
+
+    <aside>
+        <div class="logo">
+            <div class="logo-box"><i data-lucide="shield-check"></i></div>
+            <h2>FleetMonitor</h2>
+        </div>
+        <nav>
+            <a href="#" class="nav-item active"><i data-lucide="layout-grid"></i> Dashboard</a>
+            <a href="#" class="nav-item"><i data-lucide="bus"></i> Monitoring Armada</a>
+            <a href="#" class="nav-item"><i data-lucide="file-bar-chart"></i> Laporan Vendor</a>
+            <a href="#" class="nav-item"><i data-lucide="settings"></i> Pengaturan</a>
+        </nav>
+        <div style="margin-top: auto;">
+            <div style="background: rgba(255,255,255,0.05); padding: 16px; border-radius: 12px;">
+                <p style="font-size: 0.75rem; color: #94a3b8;">User Operasional</p>
+                <p style="font-size: 0.9rem; font-weight: 600;">Admin Trans Jatim</p>
+            </div>
+        </div>
+    </aside>
+
+    <main>
+        <div class="header">
+            <div>
+                <h1>Dashboard Pemantauan</h1>
+                <p>Status terkini fasilitas armada Bus Trans Jatim</p>
+            </div>
+            <div style="display: flex; gap: 12px;">
+                <button class="btn btn-ghost" onclick="fetchData()"><i data-lucide="refresh-cw"></i> Segarkan Data</button>
+                <button class="btn btn-brand" onclick="toggleDrawer(true)"><i data-lucide="plus-circle"></i> Update Fasilitas</button>
+            </div>
+        </div>
+
+        <div class="stats-grid">
+            <div class="stat-card info">
+                <div class="icon-box"><i data-lucide="bus"></i></div>
+                <span class="val" id="totalArmada">0</span>
+                <span class="lab">Total Armada</span>
+            </div>
+            <div class="stat-card danger">
+                <div class="icon-box"><i data-lucide="alert-circle"></i></div>
+                <span class="val" id="totalRusak">0</span>
+                <span class="lab">Butuh Perbaikan</span>
+            </div>
+            <div class="stat-card warning">
+                <div class="icon-box"><i data-lucide="clock"></i></div>
+                <span class="val" id="totalPantau">0</span>
+                <span class="lab">Perlu Pantauan</span>
+            </div>
+            <div class="stat-card success">
+                <div class="icon-box"><i data-lucide="check-circle"></i></div>
+                <span class="val" id="totalNormal">0</span>
+                <span class="lab">Kondisi Normal</span>
+            </div>
+        </div>
+
+        <div class="card-table">
+            <div class="table-header">
+                <h3 style="font-weight: 700;">Daftar Status Armada</h3>
+                <div class="search-box">
+                    <i data-lucide="search"></i>
+                    <input type="text" id="searchInput" placeholder="Cari No. Bus atau Koridor..." onkeyup="filterTable()">
+                </div>
+            </div>
+            <table>
+                <thead>
+                    <tr>
+                        <th>No. Bus</th>
+                        <th>Koridor</th>
+                        <th>Kondisi Fasilitas</th>
+                        <th>Aging (Hari)</th>
+                        <th>Status Tindakan</th>
+                        <th>Aksi</th>
+                    </tr>
+                </thead>
+                <tbody id="mainTableBody">
+                    <tr><td colspan="6" style="text-align: center; padding: 40px; color: var(--text-muted);">Memuat data dari Google Sheets...</td></tr>
+                </tbody>
+            </table>
+        </div>
+    </main>
+
+    <div class="overlay" id="overlay" onclick="toggleDrawer(false)"></div>
+    
+    <div class="drawer" id="drawer">
+        <div class="drawer-header">
+            <h2 style="font-weight: 800; letter-spacing: -0.5px;">Update Status</h2>
+            <button class="btn btn-ghost" onclick="toggleDrawer(false)"><i data-lucide="x"></i></button>
+        </div>
+        
+        <form id="updateForm">
+            <div class="grid-2">
+                <div>
+                    <label class="form-label">Koridor</label>
+                    <select id="f_koridor" class="form-control" onchange="syncBusOptions()">
+                        <option>Koridor 1</option>
+                        <option>Koridor 2</option>
+                        <option>Koridor 3</option>
+                        <option>Koridor 4</option>
+                        <option>Koridor 5</option>
+                    </select>
+                </div>
+                <div>
+                    <label class="form-label">No. Bus</label>
+                    <select id="f_busId" class="form-control"></select>
+                </div>
+            </div>
+
+            <label class="form-label">Tindakan Operasional</label>
+            <select id="f_tindakan" class="form-control">
+                <option>Berfungsi Normal</option>
+                <option>Perlu Pantauan</option>
+                <option>Butuh Perbaikan</option>
+            </select>
+
+            <label class="form-label">Catatan Gangguan (Detail)</label>
+            <textarea id="f_catatan" class="form-control" rows="3" placeholder="Contoh: Kamera 3 mati, GPS tidak akurat..."></textarea>
+
+            <p style="font-size: 0.75rem; font-weight: 800; color: var(--brand-dark); margin-bottom: 16px; text-transform: uppercase; border-bottom: 2px solid var(--brand-light); padding-bottom: 8px;">Pengecekan Komponen</p>
+            
+            <div class="grid-2">
+                <div><label class="form-label">CCTV 1 (Depan)</label><select id="f_k1" class="form-control status-opt"></select></div>
+                <div><label class="form-label">CCTV 2 (Belakang)</label><select id="f_k2" class="form-control status-opt"></select></div>
+                <div><label class="form-label">GPS System</label><select id="f_gps" class="form-control status-opt"></select></div>
+                <div><label class="form-label">OBU Unit</label><select id="f_obu" class="form-control status-opt"></select></div>
+            </div>
+
+            <div style="margin-top: 40px; display: flex; gap: 12px;">
+                <button type="button" class="btn btn-ghost" style="flex:1; justify-content: center;" onclick="toggleDrawer(false)">Batal</button>
+                <button type="submit" id="submitBtn" class="btn btn-brand" style="flex:1; justify-content: center;">
+                    <i data-lucide="save"></i> Simpan Update
+                </button>
+            </div>
+        </form>
+    </div>
+
+    <script>
+        // INTEGRASI SCRIPT URL USER
+        const API_URL = "https://script.google.com/macros/s/AKfycbw9RqbN_dycQqRK9H0PiqS3Gw6iTuhjU8SnBoapff4SRbh7Ka6cUfpbTlQJXsy223hm/exec";
+
+        const BUS_DATABASE = {
+            "Koridor 1": ["JTM 101", "JTM 102", "JTM 103", "JTM 104", "JTM 105"],
+            "Koridor 2": ["JTM 201", "JTM 202", "JTM 203"],
+            "Koridor 3": ["JTM 301", "JTM 302", "JTM 303"],
+            "Koridor 4": ["JTM 401", "JTM 402"],
+            "Koridor 5": ["JTM 501", "JTM 502"]
+        };
+
+        const STATUS_OPTIONS = ["Berfungsi", "Berfungsi Dengan Catatan", "Tidak Berfungsi", "-"];
+        let CACHED_DATA = [];
+
+        function init() {
+            lucide.createIcons();
+            syncBusOptions();
+            
+            // Fill status dropdowns
+            document.querySelectorAll('.status-opt').forEach(el => {
+                el.innerHTML = STATUS_OPTIONS.map(opt => `<option>${opt}</option>`).join('');
+            });
+
+            fetchData();
+        }
+
+        function toggleDrawer(show) {
+            document.getElementById('drawer').classList.toggle('active', show);
+            document.getElementById('overlay').classList.toggle('active', show);
+        }
+
+        function syncBusOptions() {
+            const kor = document.getElementById('f_koridor').value;
+            const busSelect = document.getElementById('f_busId');
+            busSelect.innerHTML = BUS_DATABASE[kor].map(b => `<option>${b}</option>`).join('');
+        }
+
+        async function fetchData() {
+            const tbody = document.getElementById('mainTableBody');
+            try {
+                const response = await fetch(API_URL);
+                const data = await response.json();
+                CACHED_DATA = data;
+                renderTable(data);
+                updateStats(data);
+            } catch (error) {
+                tbody.innerHTML = `<tr><td colspan="6" style="color:red; text-align:center;">Gagal mengambil data. Pastikan CORS dan Web App URL benar.</td></tr>`;
+            }
+        }
+
+        function renderTable(data) {
+            const tbody = document.getElementById('mainTableBody');
+            if(data.length === 0) {
+                tbody.innerHTML = `<tr><td colspan="6" style="text-align:center; padding:20px;">Belum ada riwayat update.</td></tr>`;
+                return;
+            }
+
+            tbody.innerHTML = data.map(row => {
+                let badgeClass = "b-success";
+                if(row.tindakan === "Butuh Perbaikan") badgeClass = "b-danger";
+                else if(row.tindakan === "Perlu Pantauan") badgeClass = "b-warning";
+
+                const days = calculateAging(row.tglMulaiGangguan);
+
+                return `
+                    <tr>
+                        <td><span style="font-weight:700;">${row.busId}</span></td>
+                        <td>${row.koridor}</td>
+                        <td style="font-size: 0.8rem; color: var(--text-muted); max-width: 250px;">
+                            ${row.catatan || '<span style="color:#ccc">Tidak ada catatan</span>'}
+                        </td>
+                        <td><span style="font-weight:600">${days} Hari</span></td>
+                        <td><span class="badge ${badgeClass}">${row.tindakan}</span></td>
+                        <td><button class="btn btn-edit" onclick="editItem('${row.busId}')">Detail</button></td>
+                    </tr>
+                `;
+            }).join('');
+        }
+
+        function updateStats(data) {
+            document.getElementById('totalArmada').innerText = data.length;
+            document.getElementById('totalRusak').innerText = data.filter(r => r.tindakan === "Butuh Perbaikan").length;
+            document.getElementById('totalPantau').innerText = data.filter(r => r.tindakan === "Perlu Pantauan").length;
+            document.getElementById('totalNormal').innerText = data.filter(r => r.tindakan === "Berfungsi Normal").length;
+        }
+
+        function calculateAging(startDate) {
+            if(!startDate || startDate === "-") return 0;
+            const start = new Date(startDate);
+            const now = new Date();
+            const diffTime = Math.abs(now - start);
+            return Math.ceil(diffTime / (1000 * 60 * 60 * 24)) - 1;
+        }
+
+        function filterTable() {
+            const query = document.getElementById('searchInput').value.toLowerCase();
+            const filtered = CACHED_DATA.filter(r => 
+                r.busId.toLowerCase().includes(query) || 
+                r.koridor.toLowerCase().includes(query)
+            );
+            renderTable(filtered);
+        }
+
+        function editItem(busId) {
+            const item = CACHED_DATA.find(r => r.busId === busId);
+            if(item) {
+                document.getElementById('f_koridor').value = item.koridor;
+                syncBusOptions();
+                document.getElementById('f_busId').value = item.busId;
+                document.getElementById('f_tindakan').value = item.tindakan;
+                document.getElementById('f_catatan').value = item.catatan;
+                document.getElementById('f_k1').value = item.kamera1;
+                document.getElementById('f_k2').value = item.kamera2;
+                document.getElementById('f_gps').value = item.gps;
+                document.getElementById('f_obu').value = item.obu;
+                toggleDrawer(true);
+            }
+        }
+
+        document.getElementById('updateForm').onsubmit = async (e) => {
+            e.preventDefault();
+            const btn = document.getElementById('submitBtn');
+            btn.disabled = true;
+            btn.innerHTML = `<i data-lucide="loader" class="spin"></i> Menyimpan...`;
+            lucide.createIcons();
+
+            const payload = {
+                busId: document.getElementById('f_busId').value,
+                koridor: document.getElementById('f_koridor').value,
+                tindakan: document.getElementById('f_tindakan').value,
+                catatan: document.getElementById('f_catatan').value,
+                kamera1: document.getElementById('f_k1').value,
+                kamera2: document.getElementById('f_k2').value,
+                gps: document.getElementById('f_gps').value,
+                obu: document.getElementById('f_obu').value,
+                lastUpdate: new Date().toISOString()
+            };
+
+            // Logic untuk tanggal mulai gangguan otomatis
+            if(payload.tindakan !== "Berfungsi Normal") {
+                payload.tglMulaiGangguan = new Date().toISOString().split('T')[0];
+            } else {
+                payload.tglSelesai = new Date().toISOString().split('T')[0];
+                payload.tglMulaiGangguan = "";
+            }
+
+            try {
+                await fetch(API_URL, {
+                    method: 'POST',
+                    mode: 'no-cors', // Penting untuk Google Apps Script
+                    body: JSON.stringify(payload)
+                });
+                
+                alert("Data berhasil dikirim ke Google Sheets!");
+                toggleDrawer(false);
+                fetchData();
+            } catch (err) {
+                alert("Error saat menyimpan data.");
+            } finally {
+                btn.disabled = false;
+                btn.innerHTML = `<i data-lucide="save"></i> Simpan Update`;
+                lucide.createIcons();
+            }
+        };
+
+        window.onload = init;
+    </script>
+</body>
+</html>
